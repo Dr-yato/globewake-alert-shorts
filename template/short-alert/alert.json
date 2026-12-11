@@ -1,6 +1,18 @@
 {
   "id": "alert-sample-01",
   "duration": 15,
+  "opening": "story",
+  "title_yt": "Drones Hit a Russian Military Ship. It Drifted Into Finnish Waters on Fire",
+  "desc_yt": "",
+  "tags": [
+    "Sparta II",
+    "Finland",
+    "Russia",
+    "Gulf of Finland",
+    "drones",
+    "breaking news",
+    "Globewake"
+  ],
   "alert_word": "ALERT",
   "breaking_label": "BREAKING",
   "headline": "Russian military-linked ship hit by drones *drifts burning into Finnish waters*",

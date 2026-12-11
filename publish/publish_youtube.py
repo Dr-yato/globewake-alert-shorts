@@ -39,9 +39,20 @@ def collect(day):
         if kind == "short" and title and "#shorts" not in title.lower() and "#shorts" not in desc.lower():
             title = (title + " #Shorts") if len(title) + 8 <= 100 else title
             if "#shorts" not in title.lower(): desc = desc + "\n#Shorts"
-        it = dict(kind=kind, key=key, file=mp4[-1] if mp4 else None, title=title, desc=desc, tags=tags)
+        # upload/video.txt (a file name in exports/) picks the file outright; otherwise exactly one mp4 must be there,
+        # so a backup or an old cut left in exports/ stops the run instead of silently going out
+        pick = rd(os.path.join(base, "upload", "video.txt"))
+        chosen = None
+        if pick:
+            chosen = os.path.join(base, "exports", os.path.basename(pick.strip()))
+            if not os.path.isfile(chosen): errs.append(f"{key}: upload/video.txt names {pick.strip()}, not found in exports/"); chosen = None
+        elif len(mp4) == 1:
+            chosen = mp4[0]
+        elif len(mp4) > 1:
+            errs.append(f"{key}: {len(mp4)} mp4s in exports/ ({', '.join(os.path.basename(m) for m in mp4)}); "
+                        "move the extras out or name the one to upload in upload/video.txt")
+        it = dict(kind=kind, key=key, file=chosen, title=title, desc=desc, tags=tags)
         if not mp4: errs.append(f"{key}: no exports/*.mp4")
-        elif len(mp4) > 1: it["note"] = f"{len(mp4)} mp4s, using newest-named {os.path.basename(mp4[-1])}"
         if not title: errs.append(f"{key}: missing upload/title.txt")
         elif len(title) > LIM["title"]: errs.append(f"{key}: title {len(title)} > 100")
         if len(desc) > LIM["desc"]: errs.append(f"{key}: description {len(desc)} > 5000")

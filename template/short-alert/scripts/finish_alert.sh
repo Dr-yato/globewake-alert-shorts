@@ -10,6 +10,10 @@ if [ ! -f "$R" ]; then
 fi
 if [ -z "$R" ] || [ ! -f "$R" ]; then echo "no render in $P/renders — run npx hyperframes@0.9.46 render --quality looks"; exit 1; fi
 echo "using render: $R"
+# a render older than the current build is a leftover from an earlier cut: stop unless told otherwise
+if [ "$P/index.html" -nt "$R" ] && [ -z "$GW_ALLOW_STALE" ]; then
+  echo "render $R is older than index.html (rebuilt since). Render again, or set GW_ALLOW_STALE=1 to use it anyway."; exit 1
+fi
 mkdir -p "$(dirname "$O")"; cd "$P/renders"
 ffmpeg -y -v error -i "$R" -c:v libx264 -preset slow -b:v 3200k -pass 1 -passlogfile pass -an -f null -
 ffmpeg -y -v error -i "$R" -i "$MIX" -map 0:v:0 -map 1:a:0 \

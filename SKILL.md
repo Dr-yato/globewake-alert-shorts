@@ -27,7 +27,9 @@ Important fields:
 
 | Field | Role |
 | --- | --- |
-| `slug`, `title_yt`, `desc_yt`, `tags` | Publishing metadata. Title should work as a YouTube Short title. |
+| `slug`, `title_yt`, `desc_yt`, `tags` | Publishing metadata. Title should work as a YouTube Short title. `build_alert.py` writes them to `upload/title.txt`, `description.txt` and `tags.txt` (the files `publish_youtube.py` reads) and stops on a title over 100 characters with ` #Shorts`, a description over 5000 or with `<` `>`, or tags over 500. |
+| `opening` | `"story"` (default): no ALERT card. Frame 0 already shows the map on the story's country, the seal, BREAKING and the full headline; the highlighted words flash at 0.15 s and WHAT HAPPENED comes in at 1.0 s. `"alert"`: the older yellow ALERT sweep for the first ~1.5 s. |
+| `story_shift` | Story opening only. Explicit `t` values on highlights, arcs, labels, tags, dots and blobs move this much earlier (default `1.15`), so configs written for the ALERT opening still line up. Cues that land at or before 0.1 s are on screen at frame 0. |
 | `duration` | Always `15`. |
 | `layout` | Optional overrides. Defaults already match the approved card: logo top-right (`logo_top` 250, `logo_right` 84, `logo_w` 300), text block left 108 / `text_top` 1030, BREAKING 262×46, headline ~58 px, WHAT HAPPENED paragraph lower on screen. Do not add a CTA field. |
 | `headline` | String. Wrap the words that should flash yellow in `*asterisks*`, e.g. `MATHEMATICIANS *CRACK* THE *RIEMANN* HYPOTHESIS`. |
@@ -86,7 +88,7 @@ Worked examples from day-007:
 
 ## Map
 
-- Texture: NASA Blue Marble, baked to a greyscale intel tone by `bake_bluemarble.py`. The rasters are public domain and **not committed** (tens of megabytes). Fetch with `scripts/fetch_bluemarble.py` or set `GW_BM_DIR`.
+- Texture: NASA Blue Marble, baked to a greyscale intel tone by `bake_bluemarble.py`. If the rasters cannot be fetched, `scripts/bake_vector_base.py . world-10m.js` draws a flat stand-in from the Natural Earth borders (same tone, no relief) — fine for a draft, not for a finished Short. The rasters are public domain and **not committed** (tens of megabytes). Fetch with `scripts/fetch_bluemarble.py` or set `GW_BM_DIR`.
 - Borders: 1:10m Natural Earth (`world-10m.js` in the template). The 50m file is only a fallback.
 - Tint the story’s country (or countries), keep labels short, and use a slow push-in: land starts wide in `cam0`, `cam1` eases closer, `drift` is slight.
 - `map.px 1.0` for delivery. It is slower to render; do not ship a 0.5 preview.
@@ -96,8 +98,9 @@ Worked examples from day-007:
 Approved defaults, already compiled into `build_alert.py`:
 
 - Dark ground (`#0E0E0E` / `#0B0C0E`), text `#F2F3F0`, accent `#FF3B30`. Poppins + IBM Plex Mono (this is the map/ALERT exception to the light episode brand lock).
+- **Story-first opening** (default `opening: "story"`): the first frame is what the feed shows and what a viewer judges before swiping, so it carries the story, not a generic ALERT card.
 - **BREAKING** tag at the top of the text block.
-- Headline types on with yellow highlights from `*asterisks*`.
+- Headline with yellow highlights from `*asterisks*` (types on only in the `"alert"` opening).
 - **WHAT HAPPENED** paragraph sits lower on the screen (`text_top` 1030, paragraph in at 2.40 s).
 - Globewake logo top-right. Do not move it to a lower-third or end card.
 - No CTA, no “follow,” no subscribe bug, no end slate. Hold the last frame so the Short can loop.
@@ -155,7 +158,7 @@ python3 publish/publish_youtube.py --shorts-only --synthetic --shorts-at ISO,ISO
 
 `publish_youtube.py` is idempotent via `upload/published.txt` lines like `[yt] Short 01: https://youtube.com/shorts/…`. A few traps learned the hard way:
 
-- `collect()` takes the last alphabetically-sorted `exports/*.mp4`. Move backups (for example `*_dronebed.mp4`) out of `exports/` or they win.
+- `collect()` now stops when `exports/` holds more than one mp4, unless `upload/video.txt` names the file to upload. `finish_alert.sh` stops on a render older than `index.html` (set `GW_ALLOW_STALE=1` to override).
 - Any non-`[yt]` line in `published.txt` that merely contains `youtube.com/shorts/` is treated as “already published.” Do not leave old Short URLs in comments.
 - YouTube cannot replace video bytes. To fix a published Short, upload a new file and delete or private the old one. `videos.insert` costs ~1600 quota units; the default daily cap is 10k (~4–5 uploads). Deletes can look eventually-consistent for a minute.
 - There is no API for a pinned comment, Test & Compare thumbnails, or the Related video link — those are Studio-only.
