@@ -1,7 +1,7 @@
 {
   "id": "alert-sample-01",
   "duration": 15,
-  "opening": "story",
+  "opening": "alert",
   "title_yt": "Drones Hit a Russian Military Ship. It Drifted Into Finnish Waters on Fire",
   "desc_yt": "",
   "tags": [
@@ -14,7 +14,7 @@
     "Globewake"
   ],
   "alert_word": "ALERT",
-  "breaking_label": "BREAKING",
+  "breaking_label": "KEY DEVELOPMENT",
   "headline": "Russian military-linked ship hit by drones *drifts burning into Finnish waters*",
   "what_happened": "The Kaliningrad-bound cargo ship Sparta II was struck by two drones in the Gulf of Finland on Saturday, Russian officials said. It caught fire, lost steering and drifted into Finnish waters off Loviisa; all 16 crew were evacuated. Finland\u2019s military says Ukraine was likely behind it. Kyiv has not commented, Reuters and BBC report.",
   "source_line": "21 Nov 2026 \u00b7 Reuters \u00b7 BBC \u00b7 ERR \u00b7 Yle",
@@ -23,7 +23,9 @@
     "alert": "#FFD60A",
     "hl": "#FFD60A",
     "accent": "#FF3B30",
-    "bar": "#FF3B30"
+    "bar": "#FFD60A",
+    "label": "#FFD60A",
+    "label_text": "#0B0C0E"
   },
   "map": {
     "R": 640,
@@ -537,5 +539,7 @@
     ],
     "ease1": "power1.inOut"
   },
-  "geo": "world-10m.js"
+  "geo": "world-10m.js",
+  "headline_weight": 400,
+  "hl_weight": 600
 }

@@ -28,10 +28,10 @@ Important fields:
 | Field | Role |
 | --- | --- |
 | `slug`, `title_yt`, `desc_yt`, `tags` | Publishing metadata. Title should work as a YouTube Short title. `build_alert.py` writes them to `upload/title.txt`, `description.txt` and `tags.txt` (the files `publish_youtube.py` reads) and stops on a title over 100 characters with ` #Shorts`, a description over 5000 or with `<` `>`, or tags over 500. |
-| `opening` | `"story"` (default): no ALERT card. Frame 0 already shows the map on the story's country, the seal, BREAKING and the full headline; the highlighted words flash at 0.15 s and WHAT HAPPENED comes in at 1.0 s. `"alert"`: the older yellow ALERT sweep for the first ~1.5 s. |
+| `opening` | `"alert"` (default): the reference reel's opening, the yellow ALERT stack revealed and wiped by the bar in the first ~1.5 s, then the map, tag and typed headline. `"story"`: optional test variant with no ALERT card; frame 0 already shows the map, seal, tag and full headline. |
 | `story_shift` | Story opening only. Explicit `t` values on highlights, arcs, labels, tags, dots and blobs move this much earlier (default `1.15`), so configs written for the ALERT opening still line up. Cues that land at or before 0.1 s are on screen at frame 0. |
 | `duration` | Always `15`. |
-| `layout` | Optional overrides. Defaults already match the approved card: logo top-right (`logo_top` 250, `logo_right` 84, `logo_w` 300), text block left 108 / `text_top` 1030, BREAKING 262×46, headline ~58 px, WHAT HAPPENED paragraph lower on screen. Do not add a CTA field. |
+| `layout` | Optional overrides. Defaults already match the approved card: logo top-right (`logo_top` 250, `logo_right` 84, `logo_w` 300), text block left 108 / `text_top` 1030, tag box 46 px high and as wide as its label (at least `label_min_w` 230), headline ~58 px, WHAT HAPPENED paragraph lower on screen. Do not add a CTA field. |
 | `headline` | String. Wrap the words that should flash yellow in `*asterisks*`, e.g. `MATHEMATICIANS *CRACK* THE *RIEMANN* HYPOTHESIS`. |
 | `happened` | One short paragraph, two or three sentences max. |
 | `map.geo` | `"world-10m"` — 1:10m Natural Earth borders (needed for small land such as Kaliningrad). Do not drop to 50m for a finished Short. |
@@ -98,8 +98,9 @@ Worked examples from day-007:
 Approved defaults, already compiled into `build_alert.py`:
 
 - Dark ground (`#0E0E0E` / `#0B0C0E`), text `#F2F3F0`, accent `#FF3B30`. Poppins + IBM Plex Mono (this is the map/ALERT exception to the light episode brand lock).
-- **Story-first opening** (default `opening: "story"`): the first frame is what the feed shows and what a viewer judges before swiping, so it carries the story, not a generic ALERT card.
-- **BREAKING** tag at the top of the text block.
+- **ALERT opening** (default `opening: "alert"`), timed off the reference reel.
+- Reference look: `colors.bar` and `colors.label` `#FFD60A`, `colors.label_text` `#0B0C0E`, `breaking_label` `KEY DEVELOPMENT`, `headline_weight` 400 with `hl_weight` 600. Without them the tag is the red BREAKING box with white text and the bar takes `colors.bar`.
+- Tag (`breaking_label`, default BREAKING) at the top of the text block.
 - Headline with yellow highlights from `*asterisks*` (types on only in the `"alert"` opening).
 - **WHAT HAPPENED** paragraph sits lower on the screen (`text_top` 1030, paragraph in at 2.40 s).
 - Globewake logo top-right. Do not move it to a lower-third or end card.

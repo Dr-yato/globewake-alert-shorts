@@ -6,7 +6,7 @@ Timeline (seconds, all overridable in alert.json "timing"):
   0.95-1.50  bar sweep #2 wipes ALERT away and reveals the zoomed map (camera flies in 0.9-1.7); whoosh
   1.15-1.90  BREAKING box (white sweep -> red), headline types out (typing SFX)
   2.40       WHAT HAPPENED paragraph fades in; then hold over drifting map + pulsing lines + drone. Logo top-right throughout.
-That is "opening": "alert". The default, "opening": "story", drops the generic ALERT card so frame 0 already shows the
+That is the default, "opening": "alert". "opening": "story" drops the generic ALERT card so frame 0 already shows the
 story: map on the story's country, BREAKING tag and the full headline (highlighted words pop at ~0.15 s), WHAT HAPPENED
 at ~1.0 s. Explicit cue times in alert.json ("t" on highlights/arcs/labels/tags/dots/blobs) are moved earlier by
 "story_shift" (default 1.15 s) so configs written for the ALERT opening still line up."""
@@ -18,9 +18,10 @@ TOTAL = float(A.get("duration", 15))
 C = dict(ground="#0B0C0E", text="#F2F3F0", accent="#FF3B30", alert="#FFD60A", hl="#FFD60A")
 C.update(A.get("colors", {}))
 C.setdefault("bar", C["alert"])   # sweep bar colour (Globewake: accent red; reference: yellow)
+C.setdefault("label", C["accent"]); C.setdefault("label_text", "#FFFFFF")   # tag box (reference: yellow box, dark text)
 TM = dict(sweep1=[0.12, 0.74], sweep2=[0.92, 1.80], fly=[0.85, 1.75], box=1.05, box_red=1.55, type=[1.15, 2.05], para=2.4, pop=0.15,
           ease1='power2.inOut', ease2='power1.out')   # bar timings measured off the reference reel (frames 0.15-1.5 s)
-OPEN = A.get("opening", "story")
+OPEN = A.get("opening", "alert")
 if OPEN not in ("story", "alert"): sys.exit(f"alert.json opening must be 'story' or 'alert', not {OPEN!r}")
 STORY = OPEN == "story"
 SHIFT = float(A.get("story_shift", 1.15)) if STORY else 0.0
@@ -127,13 +128,13 @@ def overlay():
 #bar {{ position:absolute; top:0; left:0; width:{A.get('bar_w', 72)}px; height:{H}px; background:{C['bar']}; transform:translateX(-120px); box-shadow:0 0 44px {C['bar']}66; }}
 #logo {{ position:absolute; top:{A.get('logo_top', 250)}px; right:{A.get('logo_right', 84)}px; width:{A.get('logo_w', 300)}px; }}
 #txt {{ position:absolute; left:108px; top:{A.get('text_top', 1030)}px; width:{A.get('text_w', 800)}px; display:flex; flex-direction:column; align-items:flex-start; }}
-#bk {{ position:relative; width:262px; height:46px; overflow:hidden; }}
-#bk .red {{ position:absolute; inset:0; background:{C['accent']}; clip-path: inset(0px 262px 0px 0px); }}
-#bk .lbl {{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:600; font-size:25px; letter-spacing:1.5px; opacity:0; }}
-#bk .wht {{ position:absolute; inset:0; background:#fff; clip-path: inset(0px 262px 0px 0px); }}
-#hd {{ margin-top:22px; font-weight:500; font-size:{A.get('headline_size', 58)}px; line-height:1.13; color:{C['text']}; letter-spacing:-.3px; }}
+#bk {{ position:relative; height:46px; overflow:hidden; }}
+#bk .red {{ position:absolute; inset:0; background:{C['label']}; clip-path: inset(0px 100% 0px 0px); }}
+#bk .lbl {{ position:relative; height:46px; padding:0 {A.get('label_pad', 16)}px; min-width:{A.get('label_min_w', 230)}px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; color:{C['label_text']}; font-weight:600; font-size:25px; letter-spacing:1.5px; opacity:0; white-space:nowrap; }}
+#bk .wht {{ position:absolute; inset:0; background:#fff; clip-path: inset(0px 100% 0px 0px); }}
+#hd {{ margin-top:22px; font-weight:{A.get('headline_weight', 500)}; font-size:{A.get('headline_size', 58)}px; line-height:1.13; color:{C['text']}; letter-spacing:-.3px; }}
 #hd .wd {{ white-space:nowrap; }}
-#hd .hl {{ color:{C['hl']}; }}
+#hd .hl {{ color:{C['hl']}; font-weight:{A.get('hl_weight', A.get('headline_weight', 500))}; }}
 #hd .hc {{ opacity:{1 if STORY else 0}; }}
 #wh {{ margin-top:24px; font-weight:400; font-size:{A.get('para_size', 29)}px; line-height:1.24; color:{C['text']}; width:{A.get('para_w', 740)}px; opacity:0; }}
 #wh b {{ font-weight:500; color:{C['hl']}; }}
@@ -157,7 +158,7 @@ def overlay():
     bw = A.get("bar_w", 72)
     story_js = [
         # BREAKING tag and headline are on screen from frame 0 (that frame is what the feed shows and what a swiper judges)
-        "tl.set('#bk .red', {clipPath:'inset(0px 0px 0px 0px)'}, 0).set('#bk .wht', {clipPath:'inset(0px 0px 0px 262px)'}, 0).set('#bk .lbl', {opacity:1}, 0);",
+        "tl.set('#bk .red', {clipPath:'inset(0px 0px 0px 0px)'}, 0).set('#bk .wht', {clipPath:'inset(0px 0px 0px 100%)'}, 0).set('#bk .lbl', {opacity:1}, 0);",
         # highlighted words pop once so the eye lands on the payoff
         # (immediateRender:false keeps frame 0 in its final state; the flash happens just after)
         f"tl.fromTo('#hd .wd.hl', {{color:'#FFFFFF', textShadow:'0 0 26px {C['hl']}'}}, {{color:'{C['hl']}', textShadow:'0 0 0px {C['hl']}', duration:.5, ease:'power2.out', stagger:.03, immediateRender:false}}, {TM['pop']});",
@@ -175,7 +176,7 @@ def overlay():
         f"tl.fromTo('#intro', {{clipPath:'inset(0px 0px 0px 0px)'}}, {{clipPath:'inset(0px 0px 0px {W + bw}px)', duration:{s2[1] - s2[0]:.2f}, ease:'{TM['ease2']}', immediateRender:false}}, {s2[0]});",
         # BREAKING box: white bar grows, then red wipes in under it while the white slides out
         f"tl.to('#bk .wht', {{clipPath:'inset(0px 0px 0px 0px)', duration:.28, ease:'power2.out'}}, {TM['box']});",
-        f"tl.set('#bk .red', {{clipPath:'inset(0px 0px 0px 0px)'}}, {TM['box_red']}).to('#bk .wht', {{clipPath:'inset(0px 0px 0px 262px)', duration:.38, ease:'power2.inOut'}}, {TM['box_red']}).to('#bk .lbl', {{opacity:1, duration:.2}}, {TM['box_red'] + .12});",
+        f"tl.set('#bk .red', {{clipPath:'inset(0px 0px 0px 0px)'}}, {TM['box_red']}).to('#bk .wht', {{clipPath:'inset(0px 0px 0px 100%)', duration:.38, ease:'power2.inOut'}}, {TM['box_red']}).to('#bk .lbl', {{opacity:1, duration:.2}}, {TM['box_red'] + .12});",
         # headline types out
         f"tl.to('#hd .hc', {{opacity:1, duration:.001, stagger:{(t1 - t0) / max(n, 1):.4f}}}, {t0});",
         f"tl.to('#wh', {{opacity:1, duration:.45, ease:'power1.out'}}, {TM['para']}).to('#src', {{opacity:1, duration:.45}}, {TM['para'] + .3}).to('#note', {{opacity:1, duration:.45}}, {TM['para'] + .3});",
